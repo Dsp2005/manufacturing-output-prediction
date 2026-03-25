@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manufacturing Output Predictor</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Manufacturing Intelligence Suite</p>
+          <h1>Predict hourly machine output with a cleaner, production-ready workflow.</h1>
+          <p class="hero-text">
+            Enter machine settings, process conditions, and operating context to estimate
+            <strong>Parts Per Hour</strong> instantly using the trained linear regression model.
+          </p>
+          <div class="hero-actions">
+            <button id="loadSample" class="button button-primary" type="button">Load sample input</button>
+            <button id="resetForm" class="button button-secondary" type="button">Clear form</button>
+          </div>
+        </div>
+        <div class="status-panel">
+          <div class="status-card">
+            <span class="status-label">Model status</span>
+            <strong id="healthStatus">Checking...</strong>
+            <p id="healthMeta">Connecting to the local prediction service.</p>
+          </div>
+          <div class="status-card">
+            <span class="status-label">Available actions</span>
+            <strong>Single prediction</strong>
+            <p>Use the form below to send one complete machine record to the trained model.</p>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-grid">
+        <section class="panel panel-form">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Prediction Input</p>
+              <h2>Machine and process settings</h2>
+            </div>
+            <a class="docs-link" href="/docs" target="_blank" rel="noreferrer">Open API docs</a>
+          </div>
+
+          <form id="predictionForm">
+            <div class="form-section">
+              <h3>Process Conditions</h3>
+              <div class="field-grid">
+                <label>
+                  <span>Injection Temperature</span>
+                  <input name="Injection_Temperature" type="number" step="0.001" required />
+                </label>
+                <label>
+                  <span>Injection Pressure</span>
+                  <input name="Injection_Pressure" type="number" step="0.001" required />
+                </label>
+                <label>
+                  <span>Cycle Time</span>
+                  <input name="Cycle_Time" type="number" step="0.001" required />
+                </label>
+                <label>
+                  <span>Cooling Time</span>
+                  <input name="Cooling_Time" type="number" step="0.001" required />
+                </label>
+                <label>
+                  <span>Material Viscosity</span>
+                  <input name="Material_Viscosity" type="number" step="0.001" required />
+                </label>
+                <label>
+                  <span>Ambient Temperature</span>
+                  <input name="Ambient_Temperature" type="number" step="0.001" required />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3>Machine and Team</h3>
+              <div class="field-grid">
+                <label>
+                  <span>Machine Age</span>
+                  <input name="Machine_Age" type="number" step="0.001" required />
+                </label>
+                <label>
+                  <span>Operator Experience</span>
+                  <input name="Operator_Experience" type="number" step="0.001" required />
+                </label>
+                <label>
+                  <span>Maintenance Hours</span>
+                  <input name="Maintenance_Hours" type="number" step="0.001" required />
+                </label>
+                <label>
+                  <span>Shift</span>
+                  <select name="Shift" required>
+                    <option value="Day">Day</option>
+                    <option value="Night">Night</option>
+                    <option value="Evening">Evening</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Machine Type</span>
+                  <select name="Machine_Type" required>
+                    <option value="Type_A">Type_A</option>
+                    <option value="Type_B">Type_B</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Material Grade</span>
+                  <select name="Material_Grade" required>
+                    <option value="Economy">Economy</option>
+                    <option value="Standard">Standard</option>
+                    <option value="Premium">Premium</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Day of Week</span>
+                  <select name="Day_of_Week" required>
+                    <option value="Monday">Monday</option>
+                    <option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option>
+                    <option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option>
+                    <option value="Saturday">Saturday</option>
+                    <option value="Sunday">Sunday</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3>Performance Signals</h3>
+              <div class="field-grid">
+                <label>
+                  <span>Efficiency Score</span>
+                  <input name="Efficiency_Score" type="number" step="0.001" required />
+                </label>
+                <label>
+                  <span>Machine Utilization</span>
+                  <input name="Machine_Utilization" type="number" step="0.001" required />
+                </label>
+                <label>
+                  <span>Temperature / Pressure Ratio</span>
+                  <input name="Temperature_Pressure_Ratio" type="number" step="0.001" readonly />
+                </label>
+                <label>
+                  <span>Total Cycle Time</span>
+                  <input name="Total_Cycle_Time" type="number" step="0.001" readonly />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <p class="helper-text">
+                Ratio and total cycle time are calculated automatically from the live inputs above.
+              </p>
+              <button id="submitButton" class="button button-primary button-wide" type="submit">
+                Predict Parts Per Hour
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel panel-results">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Prediction Output</p>
+              <h2>Decision summary</h2>
+            </div>
+          </div>
+
+          <div class="result-card">
+            <span class="result-label">Predicted hourly output</span>
+            <strong id="predictionValue">--</strong>
+            <p id="predictionContext">Submit a machine profile to see the estimated output rate.</p>
+          </div>
+
+          <div class="insight-list">
+            <div class="insight-item">
+              <span>Model version</span>
+              <strong id="modelVersion">--</strong>
+            </div>
+            <div class="insight-item">
+              <span>Recommended next step</span>
+              <strong id="recommendationText">Start with a sample input or enter a fresh machine profile.</strong>
+            </div>
+          </div>
+
+          <div id="errorBanner" class="error-banner hidden"></div>
+        </aside>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
